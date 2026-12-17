@@ -1,10 +1,4 @@
-import api, { ensureCsrfCookie } from './axios'
-
-async function ensureXsrf() {
-  if (!document.cookie.includes('XSRF-TOKEN=')) {
-    await ensureCsrfCookie()
-  }
-}
+import api, { ensureXsrf } from './axios'
 
 export async function getCustomers() {
   const response = await api.get('/api/customers')

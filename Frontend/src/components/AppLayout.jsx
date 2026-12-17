@@ -81,6 +81,16 @@ export function AppLayout() {
                   Customers
                 </NavLink>
               </li>
+              <li className="nav-item">
+                <NavLink
+                  to="/products"
+                  className={({ isActive }) =>
+                    `nav-link ${isActive ? 'active' : 'text-dark'}`
+                  }
+                >
+                  Products
+                </NavLink>
+              </li>
             </ul>
           </aside>
 

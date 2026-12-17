@@ -41,4 +41,10 @@ export async function ensureCsrfCookie() {
   await api.get('/sanctum/csrf-cookie')
 }
 
+export async function ensureXsrf() {
+  if (!document.cookie.includes('XSRF-TOKEN=')) {
+    await ensureCsrfCookie()
+  }
+}
+
 export default api

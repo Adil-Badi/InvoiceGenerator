@@ -31,6 +31,22 @@ export function DashboardPage() {
             </div>
           </div>
         </div>
+
+        <div className="col-12 col-md-6 col-lg-4">
+          <div className="card shadow-sm h-100">
+            <div className="card-body d-flex flex-column">
+              <h2 className="h5 card-title mb-2">Products</h2>
+              <p className="text-muted small flex-grow-1">
+                Add, view, edit, and manage your product catalog and prices.
+              </p>
+              <div>
+                <Link to="/products" className="btn btn-primary btn-sm">
+                  Manage Products
+                </Link>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   )
