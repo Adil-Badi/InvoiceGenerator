@@ -1,0 +1,12 @@
+{
+  "rewrites": [
+    {
+      "source": "/api/:path*",
+      "destination": "https://invoicegenerator-production-20112a12.up.railway.app/api/:path*"
+    },
+    {
+      "source": "/sanctum/:path*",
+      "destination": "https://invoicegenerator-production-20112a12.up.railway.app/sanctum/:path*"
+    }
+  ]
+}
