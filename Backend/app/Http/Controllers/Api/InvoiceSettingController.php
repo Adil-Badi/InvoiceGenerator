@@ -5,12 +5,17 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\InvoiceSettingRequest;
 use App\Models\InvoiceSetting;
+use App\Services\InvoiceService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
 class InvoiceSettingController extends Controller
 {
+    public function __construct(
+        private readonly InvoiceService $invoiceService,
+    ) {}
+
     /**
      * Retrieve the authenticated user's invoice settings (or user-scoped defaults).
      */
@@ -32,6 +37,7 @@ class InvoiceSettingController extends Controller
 
         return response()->json([
             'settings' => $settings,
+            'next_invoice_number' => $this->invoiceService->previewNextInvoiceNumber($user, $settings),
         ]);
     }
 

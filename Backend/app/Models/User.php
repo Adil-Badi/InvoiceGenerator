@@ -56,4 +56,12 @@ class User extends Authenticatable
     {
         return $this->hasOne(InvoiceSetting::class);
     }
+
+    /**
+     * Get the invoices owned by the user.
+     */
+    public function invoices(): HasMany
+    {
+        return $this->hasMany(Invoice::class);
+    }
 }

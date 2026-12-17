@@ -5,6 +5,14 @@ export async function getInvoiceSettings() {
   return response.data.settings
 }
 
+export async function getInvoiceSettingsWithNextNumber() {
+  const response = await api.get('/api/invoice-settings')
+  return {
+    settings: response.data.settings,
+    nextInvoiceNumber: response.data.next_invoice_number,
+  }
+}
+
 export async function updateInvoiceSettings(formData) {
   await ensureXsrf()
   formData.append('_method', 'PUT')

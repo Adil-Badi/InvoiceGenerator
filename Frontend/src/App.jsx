@@ -3,6 +3,7 @@ import { AppLayout } from './components/AppLayout'
 import { GuestRoute } from './components/GuestRoute'
 import { ProtectedRoute } from './components/ProtectedRoute'
 import { AuthProvider } from './context/AuthContext'
+import { CreateInvoicePage } from './pages/CreateInvoicePage'
 import { CustomerFormPage } from './pages/CustomerFormPage'
 import { CustomersPage } from './pages/CustomersPage'
 import { DashboardPage } from './pages/DashboardPage'
@@ -32,6 +33,7 @@ function App() {
               <Route path="/products/new" element={<ProductFormPage />} />
               <Route path="/products/:id/edit" element={<ProductFormPage />} />
               <Route path="/invoice-settings" element={<InvoiceSettingsPage />} />
+              <Route path="/invoices/new" element={<CreateInvoicePage />} />
               <Route path="/" element={<Navigate to="/dashboard" replace />} />
             </Route>
           </Route>
