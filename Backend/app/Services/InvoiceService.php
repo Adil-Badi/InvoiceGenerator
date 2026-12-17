@@ -27,7 +27,7 @@ class InvoiceService
     }
 
     /**
-     * Calculate line totals, subtotal, tax amount, and grand total using bcmath.
+     * Calculate line totals, subtotal, tax amount, and grand total using exact fixed-point decimal arithmetic.
      *
      * @param  array<int, array{product_id?: int|null, product_name: string, description?: string|null, quantity: numeric-string|int|float, unit_price: numeric-string|int|float}>  $items
      * @return array{
@@ -40,38 +40,38 @@ class InvoiceService
      */
     public function calculateTotals(array $items, string|int|float|null $taxPercentage): array
     {
-        $subtotal = '0.00';
+        $subtotalScaled = '0';
         $calculatedItems = [];
 
         foreach ($items as $item) {
-            $quantity = $this->normalizeDecimal((string) $item['quantity']);
-            $unitPrice = $this->normalizeDecimal((string) $item['unit_price']);
+            $quantityScaled = $this->parseScaled((string) $item['quantity']);
+            $unitPriceScaled = $this->parseScaled((string) $item['unit_price']);
 
-            $rawLineTotal = bcmul($quantity, $unitPrice, 6);
-            $lineTotal = $this->roundHalfUp($rawLineTotal);
+            $rawLineTotalScaled = $this->multiplyBigInts($quantityScaled, $unitPriceScaled);
+            $lineTotalScaled = $this->dividePow10RoundHalfUp($rawLineTotalScaled, 2);
 
-            $subtotal = bcadd($subtotal, $lineTotal, 2);
+            $subtotalScaled = $this->addBigInts($subtotalScaled, $lineTotalScaled);
 
             $calculatedItems[] = [
                 'product_id' => $item['product_id'] ?? null,
                 'product_name' => $item['product_name'],
                 'description' => $item['description'] ?? null,
-                'quantity' => $quantity,
-                'unit_price' => $unitPrice,
-                'line_total' => $lineTotal,
+                'quantity' => $this->formatScaled($quantityScaled),
+                'unit_price' => $this->formatScaled($unitPriceScaled),
+                'line_total' => $this->formatScaled($lineTotalScaled),
             ];
         }
 
-        $taxPct = $this->normalizeDecimal((string) ($taxPercentage ?? '0.00'));
-        $rawTaxAmount = bcdiv(bcmul($subtotal, $taxPct, 6), '100', 6);
-        $taxAmount = $this->roundHalfUp($rawTaxAmount);
-        $grandTotal = bcadd($subtotal, $taxAmount, 2);
+        $taxPctScaled = $this->parseScaled((string) ($taxPercentage ?? '0.00'));
+        $rawTaxScaled = $this->multiplyBigInts($subtotalScaled, $taxPctScaled);
+        $taxAmountScaled = $this->dividePow10RoundHalfUp($rawTaxScaled, 4);
+        $grandTotalScaled = $this->addBigInts($subtotalScaled, $taxAmountScaled);
 
         return [
-            'subtotal' => $subtotal,
-            'tax_percentage' => $taxPct,
-            'tax_amount' => $taxAmount,
-            'grand_total' => $grandTotal,
+            'subtotal' => $this->formatScaled($subtotalScaled),
+            'tax_percentage' => $this->formatScaled($taxPctScaled),
+            'tax_amount' => $this->formatScaled($taxAmountScaled),
+            'grand_total' => $this->formatScaled($grandTotalScaled),
             'items' => $calculatedItems,
         ];
     }
@@ -235,13 +235,94 @@ class InvoiceService
         return sprintf('%s-%04d', $prefix, $sequence);
     }
 
-    private function normalizeDecimal(string $value): string
+    /**
+     * Parse a non-negative decimal string (up to 2 decimal places) into a base-10 integer string scaled by 100.
+     */
+    private function parseScaled(string $value): string
     {
-        return bcadd(trim($value), '0', 2);
+        $trimmed = trim($value);
+        if ($trimmed === '') {
+            return '0';
+        }
+
+        $parts = explode('.', $trimmed, 2);
+        $whole = ltrim($parts[0] === '' ? '0' : $parts[0], '0');
+        $frac = substr(str_pad($parts[1] ?? '', 2, '0'), 0, 2);
+
+        $scaled = ltrim(($whole === '' ? '0' : $whole).$frac, '0');
+
+        return $scaled === '' ? '0' : $scaled;
     }
 
-    private function roundHalfUp(string $value): string
+    /**
+     * Format a base-10 integer string scaled by 100 into a 2-decimal string.
+     */
+    private function formatScaled(string $scaled): string
     {
-        return bcadd(bcadd($value, '0.005', 6), '0', 2);
+        $padded = str_pad($scaled, 3, '0', STR_PAD_LEFT);
+
+        return substr($padded, 0, -2).'.'.substr($padded, -2);
+    }
+
+    private function addBigInts(string $a, string $b): string
+    {
+        $i = strlen($a) - 1;
+        $j = strlen($b) - 1;
+        $carry = 0;
+        $result = '';
+
+        while ($i >= 0 || $j >= 0 || $carry > 0) {
+            $digitA = $i >= 0 ? (int) $a[$i] : 0;
+            $digitB = $j >= 0 ? (int) $b[$j] : 0;
+            $sum = $digitA + $digitB + $carry;
+            $result = (string) ($sum % 10).$result;
+            $carry = intdiv($sum, 10);
+            $i--;
+            $j--;
+        }
+
+        $trimmed = ltrim($result, '0');
+
+        return $trimmed === '' ? '0' : $trimmed;
+    }
+
+    private function multiplyBigInts(string $a, string $b): string
+    {
+        if ($a === '0' || $b === '0') {
+            return '0';
+        }
+
+        $lenA = strlen($a);
+        $lenB = strlen($b);
+        $product = array_fill(0, $lenA + $lenB, 0);
+
+        for ($i = $lenA - 1; $i >= 0; $i--) {
+            $digitA = (int) $a[$i];
+            for ($j = $lenB - 1; $j >= 0; $j--) {
+                $sum = $digitA * (int) $b[$j] + $product[$i + $j + 1];
+                $product[$i + $j + 1] = $sum % 10;
+                $product[$i + $j] += intdiv($sum, 10);
+            }
+        }
+
+        $result = ltrim(implode('', $product), '0');
+
+        return $result === '' ? '0' : $result;
+    }
+
+    private function dividePow10RoundHalfUp(string $scaled, int $dropDigits): string
+    {
+        $padded = str_pad($scaled, $dropDigits + 1, '0', STR_PAD_LEFT);
+        $quotient = substr($padded, 0, -$dropDigits);
+        $remainder = substr($padded, -$dropDigits);
+        $half = '5'.str_repeat('0', $dropDigits - 1);
+
+        if ($remainder >= $half) {
+            $quotient = $this->addBigInts($quotient, '1');
+        }
+
+        $trimmed = ltrim($quotient, '0');
+
+        return $trimmed === '' ? '0' : $trimmed;
     }
 }
