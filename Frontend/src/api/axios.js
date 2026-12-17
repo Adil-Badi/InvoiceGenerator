@@ -38,7 +38,14 @@ api.interceptors.response.use(
 )
 
 export async function ensureCsrfCookie() {
-  await api.get('/sanctum/csrf-cookie')
+    await axios.get('/sanctum/csrf-cookie', {
+        withCredentials: true,
+        withXSRFToken: true,
+        headers: {
+            Accept: 'application/json',
+            'X-Requested-With': 'XMLHttpRequest',
+        },
+    });
 }
 
 export async function ensureXsrf() {
