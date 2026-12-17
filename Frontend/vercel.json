@@ -9,6 +9,10 @@
       "destination": "https://invoicegenerator-production-20232a12.up.railway.app/sanctum/:path*"
     },
     {
+      "source": "/storage/:path*",
+      "destination": "https://invoicegenerator-production-20232a12.up.railway.app/storage/:path*"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }
