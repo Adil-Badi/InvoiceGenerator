@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { getCustomers } from '../api/customers'
 import { createInvoice } from '../api/invoices'
 import { getInvoiceSettingsWithNextNumber } from '../api/invoiceSettings'
@@ -33,6 +33,7 @@ function createEmptyItem(isCustom = false) {
 }
 
 export function CreateInvoicePage() {
+  const navigate = useNavigate()
   const [customers, setCustomers] = useState([])
   const [products, setProducts] = useState([])
   const [currency, setCurrency] = useState('USD')
@@ -45,11 +46,9 @@ export function CreateInvoicePage() {
   const [items, setItems] = useState(() => [createEmptyItem(false)])
 
   const [loading, setLoading] = useState(true)
-  const [reloadKey, setReloadKey] = useState(0)
   const [submitting, setSubmitting] = useState(false)
   const [errors, setErrors] = useState({})
   const [generalError, setGeneralError] = useState('')
-  const [createdInvoice, setCreatedInvoice] = useState(null)
 
   useEffect(() => {
     let active = true
@@ -81,7 +80,7 @@ export function CreateInvoicePage() {
     return () => {
       active = false
     }
-  }, [reloadKey])
+  }, [])
 
   const selectedCustomer = useMemo(
     () => customers.find((c) => String(c.id) === String(customerId)) || null,
@@ -149,18 +148,6 @@ export function CreateInvoicePage() {
     setItems((prev) => (prev.length > 1 ? prev.filter((_, idx) => idx !== index) : prev))
   }
 
-  const handleCreateAnother = () => {
-    setCreatedInvoice(null)
-    setCustomerId('')
-    setInvoiceDate(todayIsoDate())
-    setDueDate(todayIsoDate())
-    setItems([createEmptyItem(false)])
-    setErrors({})
-    setGeneralError('')
-    setLoading(true)
-    setReloadKey((k) => k + 1)
-  }
-
   const handleSubmit = async (e) => {
     e.preventDefault()
     setErrors({})
@@ -222,7 +209,14 @@ export function CreateInvoicePage() {
 
     try {
       const result = await createInvoice(payload)
-      setCreatedInvoice(result.invoice)
+      navigate(`/invoices/${result.invoice.id}`, {
+        replace: true,
+        state: {
+          successMessage:
+            result.message ||
+            `Invoice ${result.invoice.invoice_number} generated successfully.`,
+        },
+      })
     } catch (error) {
       const data = error.response?.data
       if (error.response?.status === 422 && data?.errors) {
@@ -245,102 +239,6 @@ export function CreateInvoicePage() {
           <span className="visually-hidden">Loading...</span>
         </div>
         <p className="text-muted mb-0">Loading invoice builder...</p>
-      </div>
-    )
-  }
-
-  if (createdInvoice) {
-    return (
-      <div style={{ maxWidth: '820px' }}>
-        <div className="alert alert-success d-flex justify-content-between align-items-center flex-wrap gap-2">
-          <div>
-            <strong>Invoice {createdInvoice.invoice_number}</strong> generated successfully.
-          </div>
-          <button
-            type="button"
-            className="btn btn-success btn-sm"
-            onClick={handleCreateAnother}
-          >
-            Create Another Invoice
-          </button>
-        </div>
-
-        <div className="card shadow-sm">
-          <div className="card-body p-4">
-            <div className="d-flex justify-content-between flex-wrap gap-3 mb-4">
-              <div>
-                <h1 className="h4 fw-bold mb-1">{createdInvoice.invoice_number}</h1>
-                <p className="text-muted small mb-0">
-                  Invoice Date: {createdInvoice.invoice_date} | Due Date: {createdInvoice.due_date}
-                </p>
-              </div>
-              <div className="text-md-end">
-                <div className="fw-semibold">{createdInvoice.customer_name_snapshot}</div>
-                {createdInvoice.customer_email_snapshot && (
-                  <div className="small text-muted">{createdInvoice.customer_email_snapshot}</div>
-                )}
-                {createdInvoice.customer_phone_snapshot && (
-                  <div className="small text-muted">{createdInvoice.customer_phone_snapshot}</div>
-                )}
-                {createdInvoice.customer_address_snapshot && (
-                  <div className="small text-muted">{createdInvoice.customer_address_snapshot}</div>
-                )}
-              </div>
-            </div>
-
-            <div className="table-responsive mb-3">
-              <table className="table table-bordered align-middle mb-0">
-                <thead className="table-light">
-                  <tr>
-                    <th>Item</th>
-                    <th>Description</th>
-                    <th className="text-end">Qty</th>
-                    <th className="text-end">Unit Price</th>
-                    <th className="text-end">Line Total</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {(createdInvoice.items || []).map((item) => (
-                    <tr key={item.id}>
-                      <td className="fw-medium">{item.product_name}</td>
-                      <td>{item.description || '-'}</td>
-                      <td className="text-end font-monospace">{item.quantity}</td>
-                      <td className="text-end font-monospace">
-                        {createdInvoice.currency} {item.unit_price}
-                      </td>
-                      <td className="text-end font-monospace">
-                        {createdInvoice.currency} {item.line_total}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-
-            <div className="ms-auto" style={{ maxWidth: '300px' }}>
-              <div className="d-flex justify-content-between mb-1">
-                <span className="text-muted">Subtotal</span>
-                <span className="font-monospace">
-                  {createdInvoice.currency} {createdInvoice.subtotal}
-                </span>
-              </div>
-              <div className="d-flex justify-content-between mb-2">
-                <span className="text-muted">
-                  Tax ({createdInvoice.tax_percentage}%)
-                </span>
-                <span className="font-monospace">
-                  {createdInvoice.currency} {createdInvoice.tax_amount}
-                </span>
-              </div>
-              <div className="d-flex justify-content-between border-top pt-2 fw-bold fs-5">
-                <span>Grand Total</span>
-                <span className="font-monospace">
-                  {createdInvoice.currency} {createdInvoice.grand_total}
-                </span>
-              </div>
-            </div>
-          </div>
-        </div>
       </div>
     )
   }

@@ -22,5 +22,8 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/invoice-settings', [InvoiceSettingController::class, 'show']);
     Route::put('/invoice-settings', [InvoiceSettingController::class, 'update']);
 
+    Route::get('/invoices', [InvoiceController::class, 'index']);
     Route::post('/invoices', [InvoiceController::class, 'store']);
+    Route::get('/invoices/{invoice}', [InvoiceController::class, 'show']);
+    Route::get('/invoices/{invoice}/pdf', [InvoiceController::class, 'pdf']);
 });

@@ -111,6 +111,17 @@ export function AppLayout() {
                   Create Invoice
                 </NavLink>
               </li>
+              <li className="nav-item">
+                <NavLink
+                  to="/invoices"
+                  end
+                  className={({ isActive }) =>
+                    `nav-link ${isActive ? 'active' : 'text-dark'}`
+                  }
+                >
+                  Invoices
+                </NavLink>
+              </li>
             </ul>
           </aside>
 

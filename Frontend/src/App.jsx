@@ -7,7 +7,9 @@ import { CreateInvoicePage } from './pages/CreateInvoicePage'
 import { CustomerFormPage } from './pages/CustomerFormPage'
 import { CustomersPage } from './pages/CustomersPage'
 import { DashboardPage } from './pages/DashboardPage'
+import { InvoiceDetailsPage } from './pages/InvoiceDetailsPage'
 import { InvoiceSettingsPage } from './pages/InvoiceSettingsPage'
+import { InvoicesPage } from './pages/InvoicesPage'
 import { LoginPage } from './pages/LoginPage'
 import { ProductFormPage } from './pages/ProductFormPage'
 import { ProductsPage } from './pages/ProductsPage'
@@ -33,7 +35,9 @@ function App() {
               <Route path="/products/new" element={<ProductFormPage />} />
               <Route path="/products/:id/edit" element={<ProductFormPage />} />
               <Route path="/invoice-settings" element={<InvoiceSettingsPage />} />
+              <Route path="/invoices" element={<InvoicesPage />} />
               <Route path="/invoices/new" element={<CreateInvoicePage />} />
+              <Route path="/invoices/:id" element={<InvoiceDetailsPage />} />
               <Route path="/" element={<Navigate to="/dashboard" replace />} />
             </Route>
           </Route>

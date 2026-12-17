@@ -79,6 +79,22 @@ export function DashboardPage() {
             </div>
           </div>
         </div>
+
+        <div className="col-12 col-md-6 col-lg-4">
+          <div className="card shadow-sm h-100">
+            <div className="card-body d-flex flex-column">
+              <h2 className="h5 card-title mb-2">Saved Invoices</h2>
+              <p className="text-muted small flex-grow-1">
+                Browse previously generated invoices and view full invoice details.
+              </p>
+              <div>
+                <Link to="/invoices" className="btn btn-primary btn-sm">
+                  View Invoices
+                </Link>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   )
