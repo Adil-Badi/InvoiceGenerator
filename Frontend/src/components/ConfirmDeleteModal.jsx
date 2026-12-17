@@ -20,9 +20,9 @@ export function ConfirmDeleteModal({
         aria-modal="true"
       >
         <div className="modal-dialog modal-dialog-centered">
-          <div className="modal-content">
-            <div className="modal-header">
-              <h5 className="modal-title">{title}</h5>
+          <div className="modal-content border-0 shadow rounded-4">
+            <div className="modal-header border-bottom-0 pb-0">
+              <h5 className="modal-title fw-semibold">{title}</h5>
               <button
                 type="button"
                 className="btn-close"
@@ -31,13 +31,13 @@ export function ConfirmDeleteModal({
                 disabled={deleting}
               />
             </div>
-            <div className="modal-body">
-              <p className="mb-0">{message}</p>
+            <div className="modal-body py-3">
+              <p className="text-muted mb-0">{message}</p>
             </div>
-            <div className="modal-footer">
+            <div className="modal-footer border-top-0 pt-0">
               <button
                 type="button"
-                className="btn btn-secondary"
+                className="btn btn-outline-secondary"
                 onClick={onCancel}
                 disabled={deleting}
               >

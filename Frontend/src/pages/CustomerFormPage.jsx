@@ -105,7 +105,7 @@ export function CustomerFormPage() {
 
   return (
     <div style={{ maxWidth: '640px' }}>
-      <div className="d-flex justify-content-between align-items-center mb-4">
+      <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
         <div>
           <h1 className="h3 fw-bold mb-1">
             {isEditing ? 'Edit Customer' : 'Add Customer'}
@@ -116,13 +116,13 @@ export function CustomerFormPage() {
               : 'Add a new customer to your account.'}
           </p>
         </div>
-        <Link to="/customers" className="btn btn-outline-secondary">
+        <Link to="/customers" className="btn btn-outline-secondary btn-sm">
           Back to List
         </Link>
       </div>
 
-      <div className="card shadow-sm">
-        <div className="card-body p-4">
+      <div className="app-card">
+        <div className="p-3 p-sm-4">
           {loading ? (
             <div className="text-center py-4">
               <div className="spinner-border text-primary mb-2" role="status">
@@ -208,7 +208,7 @@ export function CustomerFormPage() {
                   )}
                 </div>
 
-                <div className="d-flex gap-2">
+                <div className="d-flex flex-column flex-sm-row gap-2">
                   <button
                     type="submit"
                     className="btn btn-primary"

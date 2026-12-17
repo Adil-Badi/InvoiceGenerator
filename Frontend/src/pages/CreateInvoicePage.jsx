@@ -234,7 +234,7 @@ export function CreateInvoicePage() {
 
   if (loading) {
     return (
-      <div className="text-center py-5">
+      <div className="app-card text-center py-5">
         <div className="spinner-border text-primary mb-2" role="status">
           <span className="visually-hidden">Loading...</span>
         </div>
@@ -273,9 +273,9 @@ export function CreateInvoicePage() {
       <form onSubmit={handleSubmit} noValidate>
         <div className="row g-4 mb-4">
           <div className="col-12 col-lg-7">
-            <div className="card shadow-sm h-100">
-              <div className="card-body">
-                <h2 className="h5 mb-3">Customer Selection</h2>
+            <div className="app-card h-100">
+              <div className="p-3 p-sm-4">
+                <h2 className="h5 fw-semibold mb-3">Customer Selection</h2>
 
                 <div className="mb-3">
                   <label htmlFor="invoice-customer" className="form-label">
@@ -322,9 +322,9 @@ export function CreateInvoicePage() {
           </div>
 
           <div className="col-12 col-lg-5">
-            <div className="card shadow-sm h-100">
-              <div className="card-body">
-                <h2 className="h5 mb-3">Invoice Information</h2>
+            <div className="app-card h-100">
+              <div className="p-3 p-sm-4">
+                <h2 className="h5 fw-semibold mb-3">Invoice Information</h2>
 
                 <div className="mb-3">
                   <label htmlFor="invoice-number-preview" className="form-label">
@@ -382,14 +382,14 @@ export function CreateInvoicePage() {
           </div>
         </div>
 
-        <div className="card shadow-sm mb-4">
-          <div className="card-body">
-            <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-              <h2 className="h5 mb-0">Invoice Items</h2>
-              <div className="d-flex gap-2">
+        <div className="app-card mb-4">
+          <div className="p-3 p-sm-4">
+            <div className="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mb-3">
+              <h2 className="h5 fw-semibold mb-0">Invoice Items</h2>
+              <div className="d-flex flex-wrap gap-2">
                 <button
                   type="button"
-                  className="btn btn-outline-primary btn-sm"
+                  className="btn btn-outline-primary btn-sm flex-fill flex-sm-grow-0"
                   onClick={() => handleAddItem(false)}
                   disabled={submitting}
                 >
@@ -397,7 +397,7 @@ export function CreateInvoicePage() {
                 </button>
                 <button
                   type="button"
-                  className="btn btn-outline-secondary btn-sm"
+                  className="btn btn-outline-secondary btn-sm flex-fill flex-sm-grow-0"
                   onClick={() => handleAddItem(true)}
                   disabled={submitting}
                 >
@@ -412,10 +412,10 @@ export function CreateInvoicePage() {
 
             <div className="d-flex flex-column gap-3">
               {items.map((item, index) => (
-                <div key={item.key} className="border rounded p-3 bg-light">
+                <div key={item.key} className="border rounded-3 p-3 bg-light">
                   <div className="d-flex justify-content-between align-items-center mb-2">
-                    <span className="badge bg-secondary">
-                      {item.isCustom ? `Item #${index + 1} (Custom)` : `Item #${index + 1} (Product)`}
+                    <span className="badge text-bg-secondary">
+                      {item.isCustom ? `Item #${index + 1} · Custom` : `Item #${index + 1} · Product`}
                     </span>
                     <button
                       type="button"
@@ -534,9 +534,12 @@ export function CreateInvoicePage() {
                     </div>
 
                     <div className="col-12 col-md-1 text-md-end">
-                      <label className="form-label small d-block">Total</label>
-                      <div className="fw-semibold font-monospace pt-md-2">
-                        {formatMoney(calculations.lineTotals[index])}
+                      <label className="form-label small d-none d-md-block">Total</label>
+                      <div className="d-flex d-md-block justify-content-between align-items-center border-top border-md-0 pt-2 pt-md-2">
+                        <span className="small text-muted d-md-none">Line Total</span>
+                        <span className="fw-semibold font-monospace tabular-nums">
+                          {formatMoney(calculations.lineTotals[index])}
+                        </span>
                       </div>
                     </div>
                   </div>
@@ -546,17 +549,17 @@ export function CreateInvoicePage() {
           </div>
         </div>
 
-        <div className="card shadow-sm">
-          <div className="card-body d-flex flex-wrap justify-content-between align-items-end gap-4">
+        <div className="app-card">
+          <div className="p-3 p-sm-4 d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-4">
             <div className="text-muted small">
               Tax rate ({taxPercentage.toFixed(2)}%) and currency ({currency}) are applied from{' '}
               <Link to="/invoice-settings">Invoice Settings</Link>.
             </div>
 
-            <div className="ms-auto" style={{ minWidth: '280px' }}>
+            <div className="app-mobile-summary ms-md-auto">
               <div className="d-flex justify-content-between mb-1">
                 <span className="text-muted">Subtotal</span>
-                <span className="font-monospace">
+                <span className="font-monospace tabular-nums">
                   {currency} {formatMoney(calculations.subtotal)}
                 </span>
               </div>
@@ -564,20 +567,20 @@ export function CreateInvoicePage() {
                 <span className="text-muted">
                   Tax ({taxPercentage.toFixed(2)}%)
                 </span>
-                <span className="font-monospace">
+                <span className="font-monospace tabular-nums">
                   {currency} {formatMoney(calculations.taxAmount)}
                 </span>
               </div>
               <div className="d-flex justify-content-between border-top pt-2 mb-3 fw-bold fs-5">
                 <span>Grand Total</span>
-                <span className="font-monospace">
+                <span className="font-monospace tabular-nums text-primary">
                   {currency} {formatMoney(calculations.grandTotal)}
                 </span>
               </div>
 
               <button
                 type="submit"
-                className="btn btn-primary w-100"
+                className="btn btn-primary w-100 py-2 fw-medium"
                 disabled={submitting || customers.length === 0}
               >
                 {submitting ? (

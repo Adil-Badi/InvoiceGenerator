@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { BrandLogoIcon } from '../components/Icons'
 import { useAuth } from '../context/useAuth'
 
 export function LoginPage() {
@@ -41,13 +42,18 @@ export function LoginPage() {
   }
 
   return (
-    <div className="min-vh-100 d-flex align-items-center justify-content-center bg-light py-5 px-3">
-      <div className="card shadow-sm w-100" style={{ maxWidth: '420px' }}>
-        <div className="card-body p-4">
-          <h1 className="h4 fw-bold mb-1 text-center">Sign In</h1>
-          <p className="text-muted small text-center mb-4">
-            Invoice Generator Multi-User Portal
-          </p>
+    <div className="min-vh-100 d-flex align-items-center justify-content-center auth-backdrop py-4 py-sm-5 px-3">
+      <div className="app-card w-100 shadow-sm" style={{ maxWidth: '430px' }}>
+        <div className="p-4 p-sm-5">
+          <div className="text-center mb-4">
+            <div className="app-icon-badge mx-auto mb-3" style={{ width: '48px', height: '48px' }}>
+              <BrandLogoIcon size={24} />
+            </div>
+            <h1 className="h4 fw-bold mb-1">Welcome back</h1>
+            <p className="text-muted small mb-0">
+              Sign in to your Invoice Generator workspace
+            </p>
+          </div>
 
           {generalError && (
             <div className="alert alert-danger py-2 small" role="alert">
@@ -57,7 +63,7 @@ export function LoginPage() {
 
           <form onSubmit={handleSubmit} noValidate>
             <div className="mb-3">
-              <label htmlFor="email" className="form-label">
+              <label htmlFor="email" className="form-label fw-medium small">
                 Email Address
               </label>
               <input
@@ -66,6 +72,7 @@ export function LoginPage() {
                 className={`form-control ${errors.email ? 'is-invalid' : ''}`}
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
+                placeholder="you@company.com"
                 autoComplete="email"
                 required
                 disabled={submitting}
@@ -76,7 +83,7 @@ export function LoginPage() {
             </div>
 
             <div className="mb-3">
-              <label htmlFor="password" className="form-label">
+              <label htmlFor="password" className="form-label fw-medium small">
                 Password
               </label>
               <input
@@ -85,6 +92,7 @@ export function LoginPage() {
                 className={`form-control ${errors.password ? 'is-invalid' : ''}`}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
+                placeholder="Enter your password"
                 autoComplete="current-password"
                 required
                 disabled={submitting}
@@ -94,7 +102,7 @@ export function LoginPage() {
               )}
             </div>
 
-            <div className="form-check mb-3">
+            <div className="form-check mb-4">
               <input
                 id="remember"
                 type="checkbox"
@@ -103,14 +111,14 @@ export function LoginPage() {
                 onChange={(e) => setRemember(e.target.checked)}
                 disabled={submitting}
               />
-              <label htmlFor="remember" className="form-check-label small">
+              <label htmlFor="remember" className="form-check-label small text-muted">
                 Keep me signed in
               </label>
             </div>
 
             <button
               type="submit"
-              className="btn btn-primary w-100"
+              className="btn btn-primary w-100 py-2 fw-medium"
               disabled={submitting}
             >
               {submitting ? (
@@ -130,9 +138,9 @@ export function LoginPage() {
 
           <hr className="my-4" />
 
-          <p className="text-center small mb-0">
+          <p className="text-center small text-muted mb-0">
             Don&apos;t have an account?{' '}
-            <Link to="/register" className="text-decoration-none">
+            <Link to="/register" className="text-decoration-none fw-medium">
               Create an account
             </Link>
           </p>

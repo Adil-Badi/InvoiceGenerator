@@ -237,8 +237,8 @@ export function InvoiceSettingsPage() {
         </div>
       )}
 
-      <div className="card shadow-sm">
-        <div className="card-body p-4">
+      <div className="app-card">
+        <div className="p-3 p-sm-4">
           {loading ? (
             <div className="text-center py-4">
               <div className="spinner-border text-primary mb-2" role="status">
@@ -342,12 +342,12 @@ export function InvoiceSettingsPage() {
                   )}
 
                   {displayedLogo && (
-                    <div className="mt-3 d-flex align-items-center gap-3">
+                    <div className="mt-3 p-3 bg-light border rounded d-flex flex-wrap align-items-center gap-3">
                       <img
                         src={displayedLogo}
                         alt="Business Logo Preview"
-                        className="img-thumbnail"
-                        style={{ maxHeight: '80px', maxWidth: '180px', objectFit: 'contain' }}
+                        className="bg-white border rounded p-1"
+                        style={{ maxHeight: '72px', maxWidth: '180px', objectFit: 'contain' }}
                       />
                       <button
                         type="button"
@@ -456,7 +456,7 @@ export function InvoiceSettingsPage() {
 
               <button
                 type="submit"
-                className="btn btn-primary"
+                className="btn btn-primary w-100 w-sm-auto px-4"
                 disabled={submitting}
               >
                 {submitting ? (
