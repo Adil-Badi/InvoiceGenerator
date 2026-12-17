@@ -6,6 +6,7 @@ import { AuthProvider } from './context/AuthContext'
 import { CustomerFormPage } from './pages/CustomerFormPage'
 import { CustomersPage } from './pages/CustomersPage'
 import { DashboardPage } from './pages/DashboardPage'
+import { InvoiceSettingsPage } from './pages/InvoiceSettingsPage'
 import { LoginPage } from './pages/LoginPage'
 import { ProductFormPage } from './pages/ProductFormPage'
 import { ProductsPage } from './pages/ProductsPage'
@@ -30,6 +31,7 @@ function App() {
               <Route path="/products" element={<ProductsPage />} />
               <Route path="/products/new" element={<ProductFormPage />} />
               <Route path="/products/:id/edit" element={<ProductFormPage />} />
+              <Route path="/invoice-settings" element={<InvoiceSettingsPage />} />
               <Route path="/" element={<Navigate to="/dashboard" replace />} />
             </Route>
           </Route>

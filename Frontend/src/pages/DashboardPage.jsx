@@ -47,6 +47,22 @@ export function DashboardPage() {
             </div>
           </div>
         </div>
+
+        <div className="col-12 col-md-6 col-lg-4">
+          <div className="card shadow-sm h-100">
+            <div className="card-body d-flex flex-column">
+              <h2 className="h5 card-title mb-2">Invoice Settings</h2>
+              <p className="text-muted small flex-grow-1">
+                Configure your business profile, logo, currency, and numbering.
+              </p>
+              <div>
+                <Link to="/invoice-settings" className="btn btn-primary btn-sm">
+                  Configure Settings
+                </Link>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   )
